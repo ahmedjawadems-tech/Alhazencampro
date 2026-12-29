@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="General">
+        <SwitchPreferenceCompat
+            app:key="pref_watermark"
+            app:defaultValue="false"
+            app:title="Watermark"
+            app:summary="Print text and date on the corner of saved photos" />
+        <EditTextPreference
+            app:key="pref_watermark_text"
+            app:defaultValue="Alhazen Cam"
+            app:title="Watermark text"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="pref_remember"
+            app:defaultValue="true"
+            app:title="Remember settings"
+            app:summary="Reopen with the last mode, filter, flash, HDR and timer" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Photo">
+        <ListPreference
+            app:key="pref_aspect"
+            app:defaultValue="4_3"
+            app:entries="@array/aspect_entries"
+            app:entryValues="@array/aspect_values"
+            app:title="Aspect ratio"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="pref_photo_res"
+            app:defaultValue="max"
+            app:entries="@array/res_entries"
+            app:entryValues="@array/res_values"
+            app:title="Photo resolution"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="pref_jpeg_quality"
+            app:defaultValue="95"
+            app:entries="@array/jpeg_entries"
+            app:entryValues="@array/jpeg_values"
+            app:title="JPEG quality"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="pref_scene_tips"
+            app:defaultValue="true"
+            app:title="Scene suggestions"
+            app:summary="Suggests a better mode for what you are shooting. It only recommends, it never changes your photo." />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Video">
+        <ListPreference
+            app:key="pref_video_quality"
+            app:defaultValue="uhd"
+            app:entries="@array/vq_entries"
+            app:entryValues="@array/vq_values"
+            app:title="Video resolution"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="pref_video_fps"
+            app:defaultValue="30"
+            app:entries="@array/fps_entries"
+            app:entryValues="@array/fps_values"
+            app:title="Frame rate"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="pref_audio"
+            app:defaultValue="true"
+            app:title="Record audio" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Other">
+        <SwitchPreferenceCompat
+            app:key="pref_grid"
+            app:defaultValue="true"
+            app:title="Gridlines" />
+        <SwitchPreferenceCompat
+            app:key="pref_level"
+            app:defaultValue="true"
+            app:title="Level" />
+        <SwitchPreferenceCompat
+            app:key="pref_mute"
+            app:defaultValue="false"
+            app:title="Mute shutter sound" />
+        <SwitchPreferenceCompat
+            app:key="pref_mirror"
+            app:defaultValue="true"
+            app:title="Mirror reflection"
+            app:summary="Front camera only: save selfies the way the preview shows them" />
+        <SwitchPreferenceCompat
+            app:key="pref_location"
+            app:defaultValue="false"
+            app:title="Location tag"
+            app:summary="Tag photos and videos with your location" />
+        <ListPreference
+            app:key="pref_volume_key"
+            app:defaultValue="shutter"
+            app:entries="@array/volkey_entries"
+            app:entryValues="@array/volkey_values"
+            app:title="Volume buttons"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="Help">
+        <Preference
+            app:key="pref_diagnostics"
+            app:title="Camera diagnostics"
+            app:summary="Lists every camera, zoom range and sensor size this phone exposes to apps" />
+        <Preference
+            app:key="pref_reset"
+            app:title="Restore defaults" />
+    </PreferenceCategory>
+</PreferenceScreen>
