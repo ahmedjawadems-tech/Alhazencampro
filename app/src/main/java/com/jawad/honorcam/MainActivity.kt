@@ -333,7 +333,7 @@ class MainActivity : AppCompatActivity() {
     // =========================================================================================
     // Top bar and quick panel
     private fun wireTopBar() {
-        flashBtn.setOnClickListener { ctrl.setFlash(ctrl.flash.next()); refreshTopLabels() }
+        flashBtn.setOnClickListener { ctrl.applyFlash(ctrl.flash.next()); refreshTopLabels() }
         hdrBtn.setOnClickListener { ctrl.hdr = ctrl.hdr.next(); ctrl.applyOptions(); refreshTopLabels() }
         timerBtn.setOnClickListener {
             timerSec = when (timerSec) { 0 -> 2; 2 -> 5; 5 -> 10; else -> 0 }; refreshTopLabels()
@@ -358,7 +358,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<TextView>(R.id.resetBtn).setOnClickListener {
             filter = PhotoFilter.all[0]; timerSec = 0
-            ctrl.hdr = Tri.AUTO; ctrl.setFlash(Tri.OFF)
+            ctrl.hdr = Tri.AUTO; ctrl.applyFlash(Tri.OFF)
             highlightFilters(); selectMode(mode); refreshTopLabels(); toast("Camera settings reset")
         }
     }

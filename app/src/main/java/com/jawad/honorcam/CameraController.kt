@@ -203,7 +203,7 @@ class CameraController(
                     }
                 }
                 previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
-                setFlash(flash)
+                applyFlash(flash)
                 applyOptions()
                 return note
             } catch (t: Throwable) {
@@ -265,7 +265,7 @@ class CameraController(
     }
 
     // =========================================================================================
-    fun setFlash(t: Tri) {
+    fun applyFlash(t: Tri) {
         flash = t
         val c = cam ?: return
         imageCapture?.flashMode = if (c.front) ImageCapture.FLASH_MODE_OFF else when (t) {
