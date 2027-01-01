@@ -1,0 +1,679 @@
+name: Build Alhazen Cam Pro APK (Phase 1)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Scaffold Phase 1 project
+        run: |
+          SRC_DIR="app/src/main/java/com/jawad/alhazencampro"
+          RES_DIR="app/src/main/res"
+          mkdir -p "$SRC_DIR" \
+            "$RES_DIR/layout" \
+            "$RES_DIR/values" \
+            "$RES_DIR/drawable" \
+            "$RES_DIR/mipmap-anydpi-v26"
+
+          cat > settings.gradle.kts <<'EOT'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "AlhazenCamPro"
+          include(":app")
+          EOT
+
+          cat > build.gradle.kts <<'EOT'
+          plugins {
+              id("com.android.application") version "8.7.3" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOT
+
+          cat > app/build.gradle.kts <<'EOT'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.jawad.alhazencampro"
+              compileSdk = 35
+              defaultConfig {
+                  applicationId = "com.jawad.alhazencampro"
+                  minSdk = 29
+                  targetSdk = 35
+                  versionCode = 1
+                  versionName = "1.0-phase1"
+              }
+              buildFeatures {
+                  viewBinding = false
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          dependencies {
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.core:core-ktx:1.15.0")
+              implementation("androidx.camera:camera-core:1.4.1")
+              implementation("androidx.camera:camera-camera2:1.4.1")
+              implementation("androidx.camera:camera-lifecycle:1.4.1")
+              implementation("androidx.camera:camera-view:1.4.1")
+          }
+          EOT
+
+          cat > app/src/main/AndroidManifest.xml <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.RECORD_AUDIO" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+              <application
+                  android:label="@string/app_name"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher_round"
+                  android:theme="@style/Theme.AlhazenCamPro.Fullscreen">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOT
+
+          cat > "$RES_DIR/values/dimens.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <dimen name="bottom_control_size">72dp</dimen>
+          </resources>
+          EOT
+
+          cat > "$RES_DIR/values/colors.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ic_bg">#FF16181D</color>
+              <color name="panel_80_trans">#33000000</color>
+              <color name="standby_scrim">#CC000000</color>
+              <color name="accent_amber">#FFFFB300</color>
+              <color name="text_white">#FFFFFFFF</color>
+          </resources>
+          EOT
+
+          cat > "$RES_DIR/values/strings.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">Alhazen Cam Pro</string>
+          </resources>
+          EOT
+
+          cat > "$RES_DIR/values/themes.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.AlhazenCamPro.Fullscreen" parent="Theme.AppCompat.NoActionBar">
+                  <item name="android:windowFullscreen">true</item>
+                  <item name="android:windowNoTitle">true</item>
+                  <item name="android:windowBackground">@android:color/black</item>
+              </style>
+          </resources>
+          EOT
+
+          cat > "$RES_DIR/drawable/bg_circle_thumb.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#33000000" />
+              <stroke android:width="1.5dp" android:color="#CCFFFFFF" />
+          </shape>
+          EOT
+
+          cat > "$RES_DIR/drawable/bg_circle_flip.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#33000000" />
+              <stroke android:width="1.5dp" android:color="#99FFFFFF" />
+          </shape>
+          EOT
+
+          cat > "$RES_DIR/drawable/bg_shutter.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <solid android:color="#FFFFFFFF" />
+              <stroke android:width="4dp" android:color="#66FFFFFF" />
+          </shape>
+          EOT
+
+          cat > "$RES_DIR/drawable/ic_flip_camera.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="28dp"
+              android:height="28dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M7,7h10v3l4,-4 -4,-4v3H5v6h2V7zm10,10H7v-3l-4,4 4,4v-3h12v-6h-2v4z" />
+          </vector>
+          EOT
+
+          for n in ic_launcher ic_launcher_round; do
+          cat > "$RES_DIR/mipmap-anydpi-v26/$n.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_bg"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+              <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
+          </adaptive-icon>
+          EOT
+          done
+
+          cat > "$RES_DIR/layout/activity_main.xml" <<'EOT'
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/rootLayout"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="#FF000000">
+
+              <androidx.camera.view.PreviewView
+                  android:id="@+id/previewView"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent" />
+
+              <LinearLayout
+                  android:id="@+id/topBar"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_gravity="top"
+                  android:background="@color/panel_80_trans"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:paddingHorizontal="12dp"
+                  android:paddingVertical="10dp">
+
+                  <TextView
+                      android:id="@+id/flashBtn"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:paddingHorizontal="10dp"
+                      android:paddingVertical="6dp"
+                      android:shadowColor="#CC000000"
+                      android:shadowRadius="4"
+                      android:text="FLASH OFF"
+                      android:textColor="@color/text_white"
+                      android:textSize="12sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/hdrBtn"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:paddingHorizontal="10dp"
+                      android:paddingVertical="6dp"
+                      android:shadowColor="#CC000000"
+                      android:shadowRadius="4"
+                      android:text="HDR AUTO"
+                      android:textColor="@color/text_white"
+                      android:textSize="12sp" />
+
+                  <TextView
+                      android:id="@+id/timerBtn"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:paddingHorizontal="10dp"
+                      android:paddingVertical="6dp"
+                      android:shadowColor="#CC000000"
+                      android:shadowRadius="4"
+                      android:text="TIMER OFF"
+                      android:textColor="@color/text_white"
+                      android:textSize="12sp" />
+
+                  <View
+                      android:layout_width="0dp"
+                      android:layout_height="1dp"
+                      android:layout_weight="1" />
+
+                  <TextView
+                      android:id="@+id/gpsBtn"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:paddingHorizontal="10dp"
+                      android:paddingVertical="6dp"
+                      android:shadowColor="#CC000000"
+                      android:shadowRadius="4"
+                      android:text="GPS OFF"
+                      android:textColor="@color/text_white"
+                      android:textSize="12sp" />
+              </LinearLayout>
+
+              <LinearLayout
+                  android:id="@+id/bottomDock"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_gravity="bottom"
+                  android:background="@color/panel_80_trans"
+                  android:gravity="center"
+                  android:orientation="horizontal"
+                  android:paddingHorizontal="28dp"
+                  android:paddingVertical="20dp">
+
+                  <ImageView
+                      android:id="@+id/thumbView"
+                      android:layout_width="@dimen/bottom_control_size"
+                      android:layout_height="@dimen/bottom_control_size"
+                      android:background="@drawable/bg_circle_thumb"
+                      android:contentDescription="Last photo"
+                      android:padding="2dp"
+                      android:scaleType="centerCrop" />
+
+                  <View
+                      android:layout_width="0dp"
+                      android:layout_height="1dp"
+                      android:layout_weight="1" />
+
+                  <View
+                      android:id="@+id/shutterBtn"
+                      android:layout_width="@dimen/bottom_control_size"
+                      android:layout_height="@dimen/bottom_control_size"
+                      android:background="@drawable/bg_shutter"
+                      android:contentDescription="Shutter" />
+
+                  <View
+                      android:layout_width="0dp"
+                      android:layout_height="1dp"
+                      android:layout_weight="1" />
+
+                  <ImageButton
+                      android:id="@+id/flipBtn"
+                      android:layout_width="@dimen/bottom_control_size"
+                      android:layout_height="@dimen/bottom_control_size"
+                      android:background="@drawable/bg_circle_flip"
+                      android:contentDescription="Switch camera"
+                      android:scaleType="centerInside"
+                      android:src="@drawable/ic_flip_camera" />
+              </LinearLayout>
+
+              <TextView
+                  android:id="@+id/standbyOverlay"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:background="@color/standby_scrim"
+                  android:clickable="true"
+                  android:focusable="true"
+                  android:gravity="center"
+                  android:text="STANDBY\nTap to resume"
+                  android:textAlignment="center"
+                  android:textColor="@color/accent_amber"
+                  android:textSize="18sp"
+                  android:textStyle="bold"
+                  android:visibility="gone" />
+          </FrameLayout>
+          EOT
+
+          cat > "$SRC_DIR/MainActivity.kt" <<'EOT'
+          package com.jawad.alhazencampro
+
+          import android.Manifest
+          import android.content.pm.PackageManager
+          import android.graphics.Outline
+          import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.ViewOutlineProvider
+          import android.widget.ImageButton
+          import android.widget.ImageView
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.camera.core.CameraSelector
+          import androidx.camera.core.ImageCapture
+          import androidx.camera.core.Preview
+          import androidx.camera.lifecycle.ProcessCameraProvider
+          import androidx.camera.view.PreviewView
+          import androidx.core.content.ContextCompat
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowCompat
+          import androidx.core.view.WindowInsetsCompat
+          import androidx.core.view.WindowInsetsControllerCompat
+
+          class MainActivity : AppCompatActivity() {
+
+              private enum class FlashState(val label: String, val mode: Int) {
+                  OFF("FLASH OFF", ImageCapture.FLASH_MODE_OFF),
+                  AUTO("FLASH AUTO", ImageCapture.FLASH_MODE_AUTO),
+                  ON("FLASH ON", ImageCapture.FLASH_MODE_ON);
+                  fun next(): FlashState = entries[(ordinal + 1) % entries.size]
+              }
+
+              private enum class HdrState(val label: String) {
+                  AUTO("HDR AUTO"),
+                  ON("HDR ON"),
+                  OFF("HDR OFF");
+                  fun next(): HdrState = entries[(ordinal + 1) % entries.size]
+              }
+
+              private lateinit var previewView: PreviewView
+              private lateinit var topBar: View
+              private lateinit var bottomDock: View
+              private lateinit var flashBtn: TextView
+              private lateinit var hdrBtn: TextView
+              private lateinit var timerBtn: TextView
+              private lateinit var gpsBtn: TextView
+              private lateinit var thumbView: ImageView
+              private lateinit var shutterBtn: View
+              private lateinit var flipBtn: ImageButton
+              private lateinit var standbyOverlay: TextView
+
+              private var flashState = FlashState.OFF
+              private var hdrState = HdrState.AUTO
+              private var timerSec = 0
+              private var gpsEnabled = false
+              private var lensFacing = CameraSelector.LENS_FACING_BACK
+              private var imageCapture: ImageCapture? = null
+
+              private val standbyHandler = Handler(Looper.getMainLooper())
+              private val standbyTimeoutMs = 120_000L
+              private var inStandby = false
+              private val standbyRunnable = Runnable { enterStandby() }
+
+              private val permLauncher = registerForActivityResult(
+                  ActivityResultContracts.RequestMultiplePermissions()
+              ) { grants ->
+                  val camOk = grants[Manifest.permission.CAMERA] == true || hasPerm(Manifest.permission.CAMERA)
+                  gpsEnabled = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                      grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+                      hasLocationPerm()
+                  refreshTopUi()
+                  if (camOk) startCamera() else Toast.makeText(this, "Camera permission required", Toast.LENGTH_SHORT).show()
+              }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  WindowCompat.setDecorFitsSystemWindows(window, false)
+                  setContentView(R.layout.activity_main)
+
+                  previewView = findViewById(R.id.previewView)
+                  previewView.implementationMode = PreviewView.ImplementationMode.PERFORMANCE
+                  topBar = findViewById(R.id.topBar)
+                  bottomDock = findViewById(R.id.bottomDock)
+                  flashBtn = findViewById(R.id.flashBtn)
+                  hdrBtn = findViewById(R.id.hdrBtn)
+                  timerBtn = findViewById(R.id.timerBtn)
+                  gpsBtn = findViewById(R.id.gpsBtn)
+                  thumbView = findViewById(R.id.thumbView)
+                  shutterBtn = findViewById(R.id.shutterBtn)
+                  flipBtn = findViewById(R.id.flipBtn)
+                  standbyOverlay = findViewById(R.id.standbyOverlay)
+
+                  applySystemBarInsets()
+                  clipCircular(thumbView)
+                  clipCircular(shutterBtn)
+                  clipCircular(flipBtn)
+                  wireControls()
+                  refreshTopUi()
+
+                  val needed = mutableListOf(
+                      Manifest.permission.CAMERA,
+                      Manifest.permission.RECORD_AUDIO,
+                      Manifest.permission.ACCESS_FINE_LOCATION,
+                      Manifest.permission.ACCESS_COARSE_LOCATION
+                  ).filter { !hasPerm(it) }
+
+                  if (needed.isEmpty()) {
+                      gpsEnabled = hasLocationPerm()
+                      startCamera()
+                  } else {
+                      permLauncher.launch(needed.toTypedArray())
+                  }
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  hideSystemBars()
+                  if (inStandby) exitStandby() else resetStandbyTimer()
+              }
+
+              override fun onPause() {
+                  standbyHandler.removeCallbacksAndMessages(null)
+                  super.onPause()
+              }
+
+              override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+                  if (ev.action == MotionEvent.ACTION_DOWN && !inStandby) {
+                      resetStandbyTimer()
+                  }
+                  return super.dispatchTouchEvent(ev)
+              }
+
+              override fun onWindowFocusChanged(hasFocus: Boolean) {
+                  super.onWindowFocusChanged(hasFocus)
+                  if (hasFocus) hideSystemBars()
+              }
+
+              private fun resetStandbyTimer() {
+                  standbyHandler.removeCallbacks(standbyRunnable)
+                  if (!inStandby) {
+                      standbyHandler.postDelayed(standbyRunnable, standbyTimeoutMs)
+                  }
+              }
+
+              private fun enterStandby() {
+                  if (inStandby) return
+                  inStandby = true
+                  standbyHandler.removeCallbacks(standbyRunnable)
+                  try {
+                      ProcessCameraProvider.getInstance(this).get().unbindAll()
+                  } catch (_: Throwable) {}
+                  imageCapture = null
+                  standbyOverlay.visibility = View.VISIBLE
+              }
+
+              private fun exitStandby() {
+                  if (!inStandby) return
+                  inStandby = false
+                  standbyOverlay.visibility = View.GONE
+                  startCamera()
+                  resetStandbyTimer()
+              }
+
+              private fun hideSystemBars() {
+                  val ctrl = WindowInsetsControllerCompat(window, window.decorView)
+                  ctrl.hide(WindowInsetsCompat.Type.systemBars())
+                  ctrl.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+              }
+
+              private fun applySystemBarInsets() {
+                  val baseTopPad = topBar.paddingTop
+                  val baseBotPad = bottomDock.paddingBottom
+                  ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.rootLayout)) { _, insets ->
+                      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                      topBar.setPadding(topBar.paddingLeft, baseTopPad + bars.top, topBar.paddingRight, topBar.paddingBottom)
+                      bottomDock.setPadding(bottomDock.paddingLeft, bottomDock.paddingTop, bottomDock.paddingRight, baseBotPad + bars.bottom)
+                      insets
+                  }
+                  hideSystemBars()
+              }
+
+              private fun clipCircular(v: View) {
+                  v.outlineProvider = object : ViewOutlineProvider() {
+                      override fun getOutline(view: View, outline: Outline) {
+                          outline.setOval(0, 0, view.width, view.height)
+                      }
+                  }
+                  v.clipToOutline = true
+              }
+
+              private fun wireControls() {
+                  standbyOverlay.setOnClickListener { exitStandby() }
+                  flashBtn.setOnClickListener {
+                      resetStandbyTimer()
+                      flashState = flashState.next()
+                      imageCapture?.flashMode = flashState.mode
+                      refreshTopUi()
+                  }
+                  hdrBtn.setOnClickListener {
+                      resetStandbyTimer()
+                      hdrState = hdrState.next()
+                      refreshTopUi()
+                  }
+                  timerBtn.setOnClickListener {
+                      resetStandbyTimer()
+                      timerSec = when (timerSec) { 0 -> 3; 3 -> 5; 5 -> 10; else -> 0 }
+                      refreshTopUi()
+                  }
+                  gpsBtn.setOnClickListener {
+                      resetStandbyTimer()
+                      if (!hasLocationPerm()) {
+                          permLauncher.launch(
+                              arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+                          )
+                      } else {
+                          gpsEnabled = !gpsEnabled
+                          refreshTopUi()
+                      }
+                  }
+                  flipBtn.setOnClickListener {
+                      resetStandbyTimer()
+                      lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
+                          CameraSelector.LENS_FACING_FRONT
+                      } else {
+                          CameraSelector.LENS_FACING_BACK
+                      }
+                      startCamera()
+                  }
+                  shutterBtn.setOnClickListener {
+                      resetStandbyTimer()
+                      Toast.makeText(this, "Phase 1 preview ready (${flashState.label})", Toast.LENGTH_SHORT).show()
+                  }
+              }
+
+              private fun refreshTopUi() {
+                  val active = ContextCompat.getColor(this, R.color.accent_amber)
+                  val normal = ContextCompat.getColor(this, R.color.text_white)
+
+                  flashBtn.text = flashState.label
+                  flashBtn.setTextColor(if (flashState == FlashState.ON || flashState == FlashState.AUTO) active else normal)
+
+                  hdrBtn.text = hdrState.label
+                  hdrBtn.setTextColor(if (hdrState == HdrState.ON) active else normal)
+
+                  timerBtn.text = if (timerSec == 0) "TIMER OFF" else "TIMER ${timerSec}S"
+                  timerBtn.setTextColor(if (timerSec > 0) active else normal)
+
+                  val gpsOn = gpsEnabled && hasLocationPerm()
+                  gpsBtn.text = if (gpsOn) "GPS ON" else "GPS OFF"
+                  gpsBtn.setTextColor(if (gpsOn) active else normal)
+              }
+
+              private fun hasPerm(p: String) =
+                  ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+
+              private fun hasLocationPerm() =
+                  hasPerm(Manifest.permission.ACCESS_FINE_LOCATION) || hasPerm(Manifest.permission.ACCESS_COARSE_LOCATION)
+
+              private fun startCamera() {
+                  val future = ProcessCameraProvider.getInstance(this)
+                  future.addListener({
+                      val provider = future.get()
+                      val preview = Preview.Builder().build().also {
+                          it.setSurfaceProvider(previewView.surfaceProvider)
+                      }
+                      imageCapture = ImageCapture.Builder()
+                          .setFlashMode(flashState.mode)
+                          .build()
+                      val selector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
+                      try {
+                          provider.unbindAll()
+                          provider.bindToLifecycle(this, selector, preview, imageCapture)
+                          resetStandbyTimer()
+                      } catch (t: Throwable) {
+                          Toast.makeText(this, "Camera bind error: ${t.message}", Toast.LENGTH_SHORT).show()
+                      }
+                  }, ContextCompat.getMainExecutor(this))
+              }
+          }
+          EOT
+
+      - name: Generate icon assets from icon.png
+        run: |
+          test -f icon.png || { echo "Upload your finalized icon as icon.png in repo root"; exit 1; }
+          pip install --quiet pillow
+          python3 - <<'EOT'
+          import os
+          from PIL import Image, ImageDraw, ImageOps
+
+          RES = "app/src/main/res"
+          src = Image.open("icon.png").convert("RGBA")
+          w, h = src.size
+          s = min(w, h)
+          sq = src.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
+
+          for density, px in [("mdpi", 48), ("hdpi", 72), ("xhdpi", 96), ("xxhdpi", 144), ("xxxhdpi", 192)]:
+              d = f"{RES}/mipmap-{density}"
+              os.makedirs(d, exist_ok=True)
+              sq.resize((px, px), Image.Resampling.LANCZOS).save(f"{d}/ic_launcher.png")
+
+              big = sq.resize((px * 4, px * 4), Image.Resampling.LANCZOS)
+              mask = Image.new("L", (px * 4, px * 4), 0)
+              ImageDraw.Draw(mask).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
+              round_img = Image.new("RGBA", (px * 4, px * 4), (0, 0, 0, 0))
+              round_img.paste(big, (0, 0), mask)
+              round_img.resize((px, px), Image.Resampling.LANCZOS).save(f"{d}/ic_launcher_round.png")
+
+          S = 432
+          safe = 264
+          pad = (S - safe) // 2
+          os.makedirs(f"{RES}/mipmap-xxxhdpi", exist_ok=True)
+
+          fg = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+          fg_src = sq.resize((safe, safe), Image.Resampling.LANCZOS)
+          fg.paste(fg_src, (pad, pad), fg_src)
+          fg.save(f"{RES}/mipmap-xxxhdpi/ic_launcher_foreground.png")
+
+          gray = ImageOps.autocontrast(sq.convert("L"), cutoff=1).resize((safe, safe), Image.Resampling.LANCZOS)
+          mono = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+          white = Image.new("RGBA", (safe, safe), (255, 255, 255, 255))
+          mono.paste(white, (pad, pad), gray)
+          mono.save(f"{RES}/mipmap-xxxhdpi/ic_launcher_monochrome.png")
+          EOT
+
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlhazenCamPro-phase1-apk
+          path: app/build/outputs/apk/debug/*.apk
