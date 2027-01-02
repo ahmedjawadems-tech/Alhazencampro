@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <FrameLayout
+        android:id="@+id/previewFrame"
+        android:layout_width="match_parent"
+        android:layout_height="400dp"
+        android:background="#000000"
+        android:clipChildren="true">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/previewView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:implementationMode="compatible"
+            app:scaleType="fillCenter" />
+
+        <com.jawad.honorcam.OverlayView
+            android:id="@+id/overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <TextView
+            android:id="@+id/countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="3"
+            android:textColor="#FFFFFF"
+            android:textSize="96sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/recBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="#99000000"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp"
+            android:text="REC 00:00"
+            android:textColor="#FF3B30"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/ringLight"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/ring_light"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_gravity="top"
+        android:background="#26000000"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/flashBtn"
+            style="@style/TopBtn"
+            android:text="FLASH OFF" />
+
+        <TextView
+            android:id="@+id/hdrBtn"
+            style="@style/TopBtn"
+            android:text="HDR Auto" />
+
+        <TextView
+            android:id="@+id/timerBtn"
+            style="@style/TopBtn"
+            android:text="TIMER Off" />
+
+        <TextView
+            android:id="@+id/filterBtn"
+            style="@style/TopBtn"
+            android:text="FILTERS" />
+
+        <TextView
+            android:id="@+id/moreBtn"
+            style="@style/TopBtn"
+            android:text="MORE" />
+
+        <TextView
+            android:id="@+id/settingsBtn"
+            style="@style/TopBtn"
+            android:text="SETTINGS" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quickPanel"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_gravity="top"
+        android:background="#4D000000"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/gridBtn"
+            style="@style/TopBtn"
+            android:text="GRID On" />
+
+        <TextView
+            android:id="@+id/levelBtn"
+            style="@style/TopBtn"
+            android:text="LEVEL On" />
+
+        <TextView
+            android:id="@+id/aspectBtn"
+            style="@style/TopBtn"
+            android:text="RATIO 4:3" />
+
+        <TextView
+            android:id="@+id/resetBtn"
+            style="@style/TopBtn"
+            android:text="RESET" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/bottomPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="#2E000000"
+        android:orientation="vertical"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/hudText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="4dp"
+            android:textColor="#CCFFFFFF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/suggestionChip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/chip_bg"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:textColor="#FFB300"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/extraPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp" />
+
+        <LinearLayout
+            android:id="@+id/chipRow"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <com.jawad.honorcam.ZoomWheelView
+            android:id="@+id/zoomWheel"
+            android:layout_width="match_parent"
+            android:layout_height="90dp"
+            android:visibility="gone" />
+
+        <HorizontalScrollView
+            android:id="@+id/modeScroll"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/modeRow"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:paddingHorizontal="150dp" />
+        </HorizontalScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="84dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/thumbView"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/circle_bg"
+                    android:clipToOutline="true"
+                    android:padding="4dp"
+                    android:scaleType="centerCrop" />
+
+                <TextView
+                    android:id="@+id/pageBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="#99000000"
+                    android:paddingHorizontal="6dp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <View
+                android:id="@+id/shutterBtn"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:background="@drawable/shutter_photo" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:id="@+id/flipBtn"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/circle_bg"
+                    android:contentDescription="Switch camera"
+                    android:padding="22dp"
+                    android:src="@drawable/ic_flip" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
