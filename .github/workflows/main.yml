@@ -1,0 +1,67 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Make app icon from icon.png
+        run: |
+          if [ ! -f icon.png ]; then echo "icon.png not found at the top of the repository, skipping icon"; exit 0; fi
+          pip install pillow
+          python3 - <<'EOT'
+          from PIL import Image, ImageOps, ImageDraw
+          import os, re
+          R = 'app/src/main/res'
+          src = Image.open('icon.png').convert('RGB')
+          s = min(src.size)
+          src = src.crop((0, 0, s, s))
+          os.makedirs(f'{R}/mipmap-anydpi-v26', exist_ok=True)
+          os.makedirs(f'{R}/values', exist_ok=True)
+          for d, px in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
+              os.makedirs(f'{R}/mipmap-{d}', exist_ok=True)
+              src.resize((px, px), Image.LANCZOS).save(f'{R}/mipmap-{d}/ic_launcher.png')
+              big = src.resize((px * 4, px * 4), Image.LANCZOS)
+              m = Image.new('L', (px * 4, px * 4), 0)
+              ImageDraw.Draw(m).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
+              o = Image.new('RGBA', (px * 4, px * 4), (0, 0, 0, 0))
+              o.paste(big, (0, 0), m)
+              o.resize((px, px), Image.LANCZOS).save(f'{R}/mipmap-{d}/ic_launcher_round.png')
+          S = 432
+          inner = int(S * 0.86)
+          off = (S - inner) // 2
+          px = src.load()
+          bgc = tuple(sum(px[x, y][i] for x, y in [(3, 3), (s - 4, 3), (3, s - 4), (s - 4, s - 4)]) // 4 for i in range(3))
+          fg = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+          fg.paste(src.resize((inner, inner), Image.LANCZOS), (off, off))
+          fg.save(f'{R}/mipmap-xxxhdpi/ic_launcher_foreground.png')
+          a = ImageOps.autocontrast(src.convert('L').resize((inner, inner), Image.LANCZOS), cutoff=2)
+          al = Image.new('L', (S, S), 0)
+          al.paste(a, (off, off))
+          Image.merge('RGBA', (Image.new('L', (S, S), 255),) * 3 + (al,)).save(f'{R}/mipmap-xxxhdpi/ic_launcher_monochrome.png')
+          open(f'{R}/values/ic_bg_alhazen.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_bg_alhazen">#FF%02X%02X%02X</color></resources>\n' % bgc)
+          for n in ('ic_launcher', 'ic_launcher_round'):
+              open(f'{R}/mipmap-anydpi-v26/{n}.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_bg_alhazen"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n    <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>\n</adaptive-icon>\n')
+          mp = 'app/src/main/AndroidManifest.xml'
+          t = open(mp).read()
+          t = re.sub(r'\s+android:icon="[^"]*"', '', t)
+          t = re.sub(r'\s+android:roundIcon="[^"]*"', '', t)
+          t = t.replace('<application', '<application\n        android:icon="@mipmap/ic_launcher"\n        android:roundIcon="@mipmap/ic_launcher_round"', 1)
+          open(mp, 'w').write(t)
+          EOT
+      - name: Build debug APK
+        run: gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlhazenCamPro-apk
+          path: app/build/outputs/apk/debug/*.apk
